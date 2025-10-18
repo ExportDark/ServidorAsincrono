@@ -1,7 +1,9 @@
-package servidorasincrono.ClienteMulti;
+package servidorasincrono.ServidorMulti;
 
 import java.io.IOException;
 import java.net.Socket;
+import servidorasincrono.ClienteMulti.ParaMandar;
+import servidorasincrono.ClienteMulti.ParaRecibir;
 
 public class ClienteMulti{
     public static void main(String[] args) throws IOException {

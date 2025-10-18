@@ -58,8 +58,7 @@ public class UnCliente implements Runnable {
         try {
             while (true) {
                 sesion.mostrarMenu();
-                String mensajito = entrada().readUTF();
-                this.mensaje.procesarMensaje(mensajito);
+                this.mensaje.procesarMensaje(sesion.getMensajesRestantes() > 0 || sesion.esUsuario()?entrada.readUTF():"prueba agotada");
             }
 
         } catch (IOException ex) {

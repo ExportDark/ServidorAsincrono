@@ -15,7 +15,6 @@ public class BloqueoDao {
     private static final String SQL_INSERT = "INSERT INTO Bloqueo(pedro, pablo) VALUES (?, ?)";
     private static final String SQL_UPDATE = "UPDATE Bloqueo SET pedro = ? WHERE pablo = ?";
     private static final String SQL_DELETE = "DELETE FROM Bloqueo WHERE pedro = ? AND pablo = ?";
-    List<Bloqueo> bloqueos;
 
     public boolean comuniacionBloqueada(Bloqueo bloqueo) {
         for (Bloqueo x : listar()) {
@@ -24,6 +23,10 @@ public class BloqueoDao {
             }
         }
         return false;
+    }
+
+    public boolean itsMe(Bloqueo bloqueo) {
+        return bloqueo.getPablo().equals(bloqueo.getPedro());
     }
 
     public boolean estaBloqueado(Bloqueo bloqueo) {
@@ -35,19 +38,18 @@ public class BloqueoDao {
         return false;
     }
 
-    public List<Bloqueo> listarBloqueados(Bloqueo bloqueo) {
-        bloqueos = listar();
-        for (Bloqueo b : bloqueos){
-            if (b.getPedro().equals(bloqueo.getPedro())) {
-                bloqueos.add(b);
+    public List<Bloqueo> listarPorUsuario(String Usuario) {
+        List<Bloqueo> lpu = new ArrayList<>();
+        for (Bloqueo b : listar()) {
+            if (Usuario.equals(b.getPedro())) {
+                lpu.add(b);
             }
         }
-        return bloqueos;
+        return lpu;
     }
 
-    // Obtener todos los usuarios
     public List<Bloqueo> listar() {
-        bloqueos = new ArrayList<>();
+        List<Bloqueo> bloqueos = new ArrayList<>();
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_SELECT); ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
@@ -62,8 +64,10 @@ public class BloqueoDao {
         return bloqueos;
     }
 
-    // Insertar nuevo usuario
     public int bloquear(Bloqueo bloqueo) {
+        if (itsMe(bloqueo)) {
+            return 0;
+        }
         int registros = 0;
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_INSERT)) {
 
@@ -77,7 +81,6 @@ public class BloqueoDao {
         return registros;
     }
 
-    // Actualizar contraseña
     public int actualizar(Bloqueo bloqueo) {
         int registros = 0;
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_UPDATE)) {
@@ -92,7 +95,6 @@ public class BloqueoDao {
         return registros;
     }
 
-    // Eliminar usuario por username
     public int desbloquear(Bloqueo bloqueo) {
         int registros = 0;
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_DELETE)) {

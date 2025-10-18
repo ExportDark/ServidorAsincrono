@@ -20,34 +20,36 @@ public class Mensaje {
 
     public void procesarMensaje(String mensaje) throws IOException {
         //cambiar a switch
-        if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
-            if (mensaje.split(" ")[0].equals("/b")) {
-                cliente.salida().writeUTF(bloquearUsuario(mensaje));
-                return;
+        if (mensaje.equals("prueba agotada")) {
+            cliente.salida().writeUTF("prueba agotada");
+            sesion.setMenuInicio(true);
+            return;
+        }
+        if (mensaje.split(" ")[0].equals("/b")) {
+            cliente.salida().writeUTF(bloquearUsuario(mensaje));
+            return;
+        }
+        if (mensaje.split(" ")[0].equals("/ub")) {
+            cliente.salida().writeUTF(desbloquearUsuario(mensaje));
+            return;
+        }
+        if (mensaje.split(" ")[0].equals("/lb")) {
+            for (Bloqueo b : new BloqueoDao().listarPorUsuario(cliente.getId())) {
+                cliente.salida().writeUTF(b.getPablo());
             }
-            if (mensaje.split(" ")[0].equals("/ub")) {
-                cliente.salida().writeUTF(desbloquearUsuario(mensaje));
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/lb")) {
-                cliente.salida().writeUTF(listarBloqueados(mensaje));
-            }
-            if (mensaje.startsWith("@")) {
-                enviarUMcast(mensaje);
-                sesion.consumirMensaje();
-                return;
-            }
-            if (mensaje.split(" ")[0].toLowerCase().equals("/exit")) {
-                sesion.cerrarSesion();
-                return;
-            }
-            enviarBroadcast(mensaje);
+        }
+        if (mensaje.startsWith("@")) {
+            enviarUMcast(mensaje);
             sesion.consumirMensaje();
             return;
         }
-        cliente.salida().writeUTF("prueba agotada");
-        sesion.setMenuInicio(true);
-        sesion.setInvitado(true);
+        if (mensaje.split(" ")[0].toLowerCase().equals("/exit")) {
+            sesion.cerrarSesion();
+            return;
+        }
+        enviarBroadcast(mensaje);
+        sesion.consumirMensaje();
+
     }
 
     private String bloquearUsuario(String mensaje) {
@@ -57,31 +59,25 @@ public class Mensaje {
         UsuarioDao ud = new UsuarioDao();
         if (!x.estaBloqueado(b)) {
             if (ud.existeUsuario(partes[1]) != null) {
-                x.bloquear(new Bloqueo(cliente.getId(), partes[1]));
-                return "usuario bloqueado " + partes[1];
+                if (!x.itsMe(b)) {
+                    x.bloquear(b);
+                    return "usuario bloqueado " + partes[1];
+                }
+                return "no te puedes bloquear a ti mismo";
             }
             return "usuario no existe";
         }
         return "usuario ya bloqueado";
 
     }
-    private String listarBloqueados(String mensaje){
-        BloqueoDao x = new BloqueoDao();
-        List<Bloqueo> lista = x.listarBloqueados(new Bloqueo(cliente.getId(), ""));
-        StringBuilder bloqueados = new StringBuilder();
-        for(Bloqueo b : lista){
-            bloqueados.append(b.getPablo()+"\n");
-        }
-        return bloqueados.toString();
-    }
+
     private String desbloquearUsuario(String mensaje) {
         String partes[] = mensaje.split(" ");
         BloqueoDao x = new BloqueoDao();
         Bloqueo b = new Bloqueo(cliente.getId(), partes[1]);
-        UsuarioDao ud = new UsuarioDao();
         if (x.estaBloqueado(b)) {
-            if (ud.existeUsuario(partes[1]) != null) {
-                x.desbloquear(new Bloqueo(cliente.getId(), partes[1]));
+            if (new UsuarioDao().existeUsuario(partes[1]) != null) {
+                x.desbloquear(b);
                 return "usuario desbloqueado " + partes[1];
             }
             return "usuario no existe";
