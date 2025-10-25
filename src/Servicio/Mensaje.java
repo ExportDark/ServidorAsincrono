@@ -13,7 +13,8 @@ public class Mensaje {
 
     private final UnCliente cliente;
     private final Sesion sesion;
-     public static HashMap<UnCliente,UnCliente> invitacion = new HashMap<>();
+    public static HashMap<UnCliente, UnCliente> invitacion = new HashMap<>();
+
     public Mensaje(UnCliente cliente, Sesion sesion) {
         this.cliente = cliente;
         this.sesion = sesion;
@@ -37,7 +38,8 @@ public class Mensaje {
                 enviarUMcast(mensaje);
                 sesion.consumirMensaje();
                 return;
-            }if (mensaje.split(" ")[0].equals("/g")) {
+            }
+            if (mensaje.split(" ")[0].equals("/g")) {
                 invitarGato(mensaje.split(" ")[1]);
                 return;
             }
@@ -53,36 +55,39 @@ public class Mensaje {
         sesion.setMenuInicio(true);
         sesion.setInvitado(true);
     }
-    private void invitarGato(String usr) throws IOException{
+
+    private void invitarGato(String usr) throws IOException {
         UnCliente destino = ServidorMulti.clientes.get(usr);
         invitacion.put(cliente, destino);
-        destino.salida().writeUTF("recibiste una invitacion (jugar gato) de ->"+cliente.getId()+" /gatoaccept {usr} -> para aceptar invitacion");
+        destino.salida().writeUTF("recibiste una invitacion (jugar gato) de ->" + cliente.getId() + " /gatoaccept {usr} -> para aceptar invitacion");
     }
+
     private String bloquearUsuario(String mensaje) {
         String partes[] = mensaje.split(" ");
         BloqueoDao x = new BloqueoDao();
         Bloqueo b = new Bloqueo(cliente.getId(), partes[1]);
         UsuarioDao ud = new UsuarioDao();
         if (!x.estaBloqueado(b)) {
-            if (ud.existeUsuario(partes[1]) != null) {
-                x.bloquear(new Bloqueo(cliente.getId(), partes[1]));
-                return "usuario bloqueado " + partes[1];
-            }
-            return "usuario no existe";
+            if (!partes[1].equals(cliente.getId())) {
+                if (ud.existeUsuario(partes[1]) != null) {
+                    x.bloquear(new Bloqueo(cliente.getId(), partes[1]));
+                    return "usuario bloqueado " + partes[1];
+                }return "usuario no existe";
+            }return "eres tu mismo";
         }
         return "usuario ya bloqueado";
 
     }
-    
-    private String listarBloqueados(){
+
+    private String listarBloqueados() {
         List<Bloqueo> lista = new BloqueoDao().listarBloqueados(new Bloqueo(cliente.getId(), ""));
         StringBuilder bloqueados = new StringBuilder();
-        for(Bloqueo b : lista){
-            bloqueados.append(b.getPablo()+"\n");
+        for (Bloqueo b : lista) {
+            bloqueados.append(b.getPablo() + "\n");
         }
         return bloqueados.toString();
     }
-    
+
     private String desbloquearUsuario(String mensaje) {
         String partes[] = mensaje.split(" ");
         BloqueoDao x = new BloqueoDao();
