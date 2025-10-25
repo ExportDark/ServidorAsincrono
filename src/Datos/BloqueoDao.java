@@ -36,13 +36,14 @@ public class BloqueoDao {
     }
 
     public List<Bloqueo> listarBloqueados(Bloqueo bloqueo) {
+        List<Bloqueo>filtro = new ArrayList<>();
         bloqueos = listar();
         for (Bloqueo b : bloqueos){
             if (b.getPedro().equals(bloqueo.getPedro())) {
-                bloqueos.add(b);
+                filtro.add(b);
             }
         }
-        return bloqueos;
+        return filtro;
     }
 
     // Obtener todos los usuarios
