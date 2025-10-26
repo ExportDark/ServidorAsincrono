@@ -12,6 +12,7 @@ import servidorasincrono.ServidorMulti.UnCliente;
 public class ServidorMulti {
     public static HashMap<String,UnCliente> clientes = new HashMap<>();
     static int contador;
+    private static Thread hilo;
     public static synchronized void cambiarIdCliente(String idAntiguo, String idNuevo) {
     UnCliente cliente = clientes.remove(idAntiguo);
     if (cliente != null) {
@@ -20,10 +21,16 @@ public class ServidorMulti {
         System.out.println("Cliente " + idAntiguo + " ahora es " + idNuevo);
     }
 }
+    
     public static synchronized void eliminarIdCliente(String id) {
         clientes.remove(id);
     }
-
+    public static synchronized void dormirHilo() throws InterruptedException{
+        hilo.sleep(20000000);
+    }
+    public static synchronized void despertarHilo() throws InterruptedException{
+        hilo.notify();
+    }
 
     public static void main(String[] args) throws IOException {
         ServerSocket servidorSocket = new ServerSocket(8080);
@@ -31,7 +38,7 @@ public class ServidorMulti {
         while (true) {            
             Socket s = servidorSocket.accept();
             UnCliente unCliente = new UnCliente(s,Integer.toString(contador));
-            Thread hilo = new Thread(unCliente);
+            hilo = new Thread(unCliente);
             clientes.put(Integer.toString(contador), unCliente);
             hilo.start();
             System.out.println("Cliente: "+contador);

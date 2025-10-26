@@ -5,7 +5,7 @@
             <url>src/servidorasincrono/ServidorMulti/UnCliente.java</url>
             <bookmark id="1">
                 <name/>
-                <line>48</line>
+                <line>55</line>
                 <key/>
             </bookmark>
         </file>
@@ -14,12 +14,11 @@
         <group>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ServidorMulti/UnCliente.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ServidorMulti/ServidorMulti.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/Sesion.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ClienteMulti/ClienteMulti.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/Mensaje.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Dominio/Gato.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Datos/GatoDao.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Datos/UsuarioDao.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/jugarGato.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Dominio/InvitacionGato.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/Sesion.java</file>
         </group>
     </open-files>
 </project-private>

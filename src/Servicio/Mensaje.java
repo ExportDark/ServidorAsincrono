@@ -3,7 +3,9 @@ package Servicio;
 import Datos.BloqueoDao;
 import Datos.UsuarioDao;
 import Dominio.Bloqueo;
+import Dominio.InvitacionGato;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import servidorasincrono.ServidorMulti.ServidorMulti;
@@ -13,7 +15,6 @@ public class Mensaje {
 
     private final UnCliente cliente;
     private final Sesion sesion;
-    public static HashMap<UnCliente, UnCliente> invitacion = new HashMap<>();
 
     public Mensaje(UnCliente cliente, Sesion sesion) {
         this.cliente = cliente;
@@ -22,7 +23,11 @@ public class Mensaje {
 
     public void procesarMensaje(String mensaje) throws IOException {
         //cambiar a switch
+        if (cliente.estaJugando()) {
+            return;
+        }
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
+
             if (mensaje.split(" ")[0].equals("/b")) {
                 cliente.salida().writeUTF(bloquearUsuario(mensaje));
                 return;
@@ -43,6 +48,11 @@ public class Mensaje {
                 invitarGato(mensaje.split(" ")[1]);
                 return;
             }
+            if (mensaje.split(" ")[0].equals("/ga")) {
+                aceptarGato(mensaje.split(" ")[1]);
+                return;
+            }
+
             if (mensaje.split(" ")[0].toLowerCase().equals("/exit")) {
                 sesion.cerrarSesion();
                 return;
@@ -56,10 +66,45 @@ public class Mensaje {
         sesion.setInvitado(true);
     }
 
-    private void invitarGato(String usr) throws IOException {
-        UnCliente destino = ServidorMulti.clientes.get(usr);
-        invitacion.put(cliente, destino);
-        destino.salida().writeUTF("recibiste una invitacion (jugar gato) de ->" + cliente.getId() + " /gatoaccept {usr} -> para aceptar invitacion");
+    private void aceptarGato(String usuario) throws IOException {
+        UnCliente invitador = ServidorMulti.clientes.get(usuario);
+        if (invitador != null) {
+            List<InvitacionGato> li = new InvitacionGato().getListaInvitaciones();
+            cliente.salida().writeUTF(li.toString() + " : " + li.size());
+            for (InvitacionGato ig : li) {
+                cliente.salida().writeUTF(ig.getPedro() + " - " + ig.getPablo());
+                if (ig.getPedro().equals(invitador.getId()) && ig.getPablo().equals(cliente.getId())) {
+                    invitador.salida().writeUTF("invitacion aceptada :" + cliente.getId());
+                    cliente.asignarEstaJugando(true);
+                    invitador.asignarEstaJugando(true);
+                    new Thread(() -> {
+                        try {
+                            new jugarGato(invitador, cliente);
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    }).start();
+                    return;
+                }
+            }
+            cliente.salida().writeUTF("sin invitaciones pendientes");
+            return;
+        }
+
+        cliente.salida().writeUTF("usuario no encontrado");
+        return;
+    }
+
+    private void invitarGato(String usuario) throws IOException {
+        UnCliente destino = ServidorMulti.clientes.get(usuario);
+        if (destino != null) {
+            cliente.salida().writeUTF("enviaste invitacion a : " + destino.getId());
+            InvitacionGato x = new InvitacionGato(cliente.getId(), destino.getId());
+            destino.salida().writeUTF("recibiste una invitacion (jugar gato) de ->" + cliente.getId() + " /ga {usr} -> para aceptar invitacion");
+            return;
+        }
+        cliente.salida().writeUTF("usuario no encontrado");
+        return;
     }
 
     private String bloquearUsuario(String mensaje) {
@@ -72,8 +117,10 @@ public class Mensaje {
                 if (ud.existeUsuario(partes[1]) != null) {
                     x.bloquear(new Bloqueo(cliente.getId(), partes[1]));
                     return "usuario bloqueado " + partes[1];
-                }return "usuario no existe";
-            }return "eres tu mismo";
+                }
+                return "usuario no existe";
+            }
+            return "eres tu mismo";
         }
         return "usuario ya bloqueado";
 

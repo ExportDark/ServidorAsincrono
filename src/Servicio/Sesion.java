@@ -13,6 +13,7 @@ public class Sesion {
     private boolean sesionInvitado = true;
     private int mensajesPrueba = 3;
     private boolean menuInicio = true;
+    private boolean jugandoGato = false;
 
     public Sesion(UnCliente cliente) {
         this.cliente = cliente;
@@ -111,7 +112,12 @@ public class Sesion {
         }
         return usr + " " + psw;
     }
-
+    public boolean estaJugandoGato(){
+        return this.jugandoGato;
+    }
+    public void asignarJugandoGato(boolean jugandoGato){
+    this.jugandoGato=jugandoGato;
+    }
     public boolean esInvitado() {
         return this.sesionInvitado;
     }

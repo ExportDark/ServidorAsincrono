@@ -25,6 +25,7 @@ public class UnCliente implements Runnable {
     private String id;
     private final Sesion sesion;
     private final Mensaje mensaje;
+    private boolean estaJugando;
     UsuarioDao ud = new UsuarioDao();
 
     public UnCliente(Socket socket, String id) throws IOException {
@@ -34,6 +35,14 @@ public class UnCliente implements Runnable {
         this.id = id;
         sesion = new Sesion(this);
         mensaje = new Mensaje(this, sesion);
+    }
+
+    public void asignarEstaJugando(boolean estaJugando) {
+        this.estaJugando = estaJugando;
+    }
+
+    public boolean estaJugando() {
+        return this.estaJugando;
     }
 
     public void setId(String id) {
@@ -57,12 +66,19 @@ public class UnCliente implements Runnable {
         UnCliente cliente = ServidorMulti.clientes.get(id);
         try {
             while (true) {
+                // Si está jugando, no proceses mensajes del chat
+                if (estaJugando) {
+                    Thread.sleep(500); // Evita alto consumo de CPU mientras espera
+                    continue;
+                }
                 sesion.mostrarMenu();
                 String mensajito = entrada().readUTF();
-                this.mensaje.procesarMensaje(mensajito);
+                mensaje.procesarMensaje(mensajito);
             }
 
         } catch (IOException ex) {
+            System.getLogger(UnCliente.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        } catch (InterruptedException ex) {
             System.getLogger(UnCliente.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
     }
