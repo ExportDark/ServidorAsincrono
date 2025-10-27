@@ -23,11 +23,11 @@ public class Mensaje {
 
     public void procesarMensaje(String mensaje) throws IOException {
         //cambiar a switch
-        if (cliente.estaJugando()) {
-            return;
-        }
+         if (cliente.estaJugando()) {
+                return;
+            }
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
-
+           
             if (mensaje.split(" ")[0].equals("/b")) {
                 cliente.salida().writeUTF(bloquearUsuario(mensaje));
                 return;
@@ -77,13 +77,7 @@ public class Mensaje {
                     invitador.salida().writeUTF("invitacion aceptada :" + cliente.getId());
                     cliente.asignarEstaJugando(true);
                     invitador.asignarEstaJugando(true);
-                    new Thread(() -> {
-                        try {
-                            new jugarGato(invitador, cliente);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    }).start();
+                    new jugarGato(invitador, cliente);
                     return;
                 }
             }

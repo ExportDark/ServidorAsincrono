@@ -1,5 +1,7 @@
 package Servicio;
 
+import Datos.GatoDao;
+import Dominio.Gato;
 import java.io.IOException;
 import servidorasincrono.ServidorMulti.UnCliente;
 
@@ -54,6 +56,7 @@ public class jugarGato {
                 enviarATodos("¡Jugador " + jugadorActual.getId() + " (" + simbolo + ") ha ganado!");
                 pedro.asignarEstaJugando(false);
                 pablo.asignarEstaJugando(false);
+                new GatoDao().insertar(new Gato(pedro.getId(), pablo.getId(), jugadorActual.getId()));
                 break;
             }
 
