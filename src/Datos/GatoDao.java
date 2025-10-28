@@ -4,7 +4,10 @@ import Dominio.Gato;
 import Dominio.Usuario;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import servidorasincrono.ServidorMulti.UnCliente;
 
 public class GatoDao {
 
@@ -15,6 +18,31 @@ public class GatoDao {
     List<Gato> gatos;
 
   
+    
+    public List<Map.Entry<String, Integer>> obtenerRanking() {
+    // Mapa para contar victorias por jugador
+    HashMap<String, Integer> ranking = new HashMap<>();
+
+    // Recorremos todas las partidas
+    for (Gato partida : listar()) {
+        String ganador = partida.getGanador();
+
+        // Si hay ganador (por si hay empates o nulos)
+        if (ganador != null && !ganador.isEmpty()) {
+            ranking.put(ganador, ranking.getOrDefault(ganador, 0) + 1);
+        }
+    }
+
+    // Convertimos el mapa en una lista de entradas (jugador, victorias)
+    List<Map.Entry<String, Integer>> listaRanking = new ArrayList<>(ranking.entrySet());
+
+    // Ordenamos la lista de mayor a menor por cantidad de victorias
+    listaRanking.sort((a, b) -> b.getValue().compareTo(a.getValue()));
+
+    return listaRanking;
+}
+
+    
     // Obtener todos los usuarios
     public List<Gato> listar() {
         gatos = new ArrayList<>();

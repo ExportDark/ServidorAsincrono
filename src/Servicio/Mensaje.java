@@ -1,6 +1,7 @@
 package Servicio;
 
 import Datos.BloqueoDao;
+import Datos.GatoDao;
 import Datos.UsuarioDao;
 import Dominio.Bloqueo;
 import Dominio.InvitacionGato;
@@ -23,11 +24,11 @@ public class Mensaje {
 
     public void procesarMensaje(String mensaje) throws IOException {
         //cambiar a switch
-         if (cliente.estaJugando()) {
-                return;
-            }
+        if (cliente.estaJugando()) {
+            return;
+        }
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
-           
+
             if (mensaje.split(" ")[0].equals("/b")) {
                 cliente.salida().writeUTF(bloquearUsuario(mensaje));
                 return;
@@ -50,6 +51,10 @@ public class Mensaje {
             }
             if (mensaje.split(" ")[0].equals("/ga")) {
                 aceptarGato(mensaje.split(" ")[1]);
+                return;
+            }
+            if (mensaje.split(" ")[0].equals("/r")) {
+                cliente.salida().writeUTF(new GatoDao().obtenerRanking().toString());
                 return;
             }
 
