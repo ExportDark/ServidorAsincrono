@@ -64,7 +64,11 @@ public class GatoDao {
         }
         return null;
     }
-
+    public String compararWinrate(String cliente,String usuario){
+        GatoRanking jugador1 = buscarJugador(gatoRanking(), cliente);
+        GatoRanking jugador2 = buscarJugador(gatoRanking(), usuario);
+        return cliente+" "+jugador1.getWinrate() +"% "+usuario+jugador2.getWinrate()+"%";
+    }
     public List<Gato> listar() {
         gatos = new ArrayList<>();
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_SELECT); ResultSet rs = stmt.executeQuery()) {

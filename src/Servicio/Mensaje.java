@@ -57,6 +57,16 @@ public class Mensaje {
                 cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
                 return;
             }
+            if (mensaje.split(" ")[0].equals("/comp")) {
+                String usuario = mensaje.split(" ")[1];
+                UnCliente destino = ServidorMulti.clientes.get(usuario);
+                if (destino != null) {
+                    cliente.salida().writeUTF(new GatoDao().compararWinrate(cliente.getId(), usuario));
+                    return;
+                }
+                cliente.salida().writeUTF("usuario no encontrado");
+                return;
+            }
 
             if (mensaje.split(" ")[0].toLowerCase().equals("/exit")) {
                 sesion.cerrarSesion();
