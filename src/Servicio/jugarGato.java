@@ -56,7 +56,7 @@ public class jugarGato {
                 enviarATodos("¡Jugador " + jugadorActual.getId() + " (" + simbolo + ") ha ganado!");
                 pedro.asignarEstaJugando(false);
                 pablo.asignarEstaJugando(false);
-                new GatoDao().insertar(new Gato(pedro.getId(), pablo.getId(), jugadorActual.getId()));
+                new GatoDao().insertar(new Gato(pedro.getId(), pablo.getId(), jugadorActual.getId(),rival.getId()));
                 break;
             }
 

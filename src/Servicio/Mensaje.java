@@ -54,7 +54,7 @@ public class Mensaje {
                 return;
             }
             if (mensaje.split(" ")[0].equals("/r")) {
-                cliente.salida().writeUTF(new GatoDao().obtenerRanking().toString());
+                cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
                 return;
             }
 
