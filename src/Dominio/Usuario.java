@@ -6,7 +6,7 @@ public class Usuario {
 
     private String username;
     private String password;
-    private List<Grupo> grupos;
+    private List<UsuarioGrupo> grupos;
 
     public Usuario(String username) {
         this.username = username;
@@ -33,17 +33,17 @@ public class Usuario {
         this.password = password;
     }
 
-    public List<Grupo> getGrupos() {
+    public List<UsuarioGrupo> getGrupos() {
         return grupos;
     }
 
-    public void setGrupos(List<Grupo> grupos) {
+    public void setGrupos(List<UsuarioGrupo> grupos) {
         this.grupos = grupos;
     }
 
     @Override
     public String toString() {
-        return "Usuario{" + "username=" + username + ", password=" + password + ", grupos=" + grupos + '}';
+        return  "Usuario: " + username +"\n";
     }
 
 }

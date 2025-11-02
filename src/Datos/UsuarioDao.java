@@ -68,9 +68,6 @@ public class UsuarioDao {
             pstm1.executeUpdate();
             pstm2.setString(1, usuario.getUsername());
             pstm2.executeUpdate();
-
-            conn.commit();
-            registros = pstm1.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace(System.out);
         }

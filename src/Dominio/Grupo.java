@@ -7,7 +7,7 @@ public class Grupo {
 
     private String nombre;
     private String creador;
-    private List<UnCliente> miembros;
+    private List<Usuario> miembros;
     
 
     public Grupo(String nombre, String creador) {
@@ -30,11 +30,11 @@ public class Grupo {
         this.creador = creador;
     }
 
-    public List<UnCliente> getMiembros() {
+    public List<Usuario> getMiembros() {
         return miembros;
     }
 
-    public void setMiembros(List<UnCliente> miembros) {
+    public void setMiembros(List<Usuario> miembros) {
         this.miembros = miembros;
     }
 

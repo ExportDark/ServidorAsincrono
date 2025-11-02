@@ -7,6 +7,7 @@ import Datos.UsuarioDao;
 import Dominio.Bloqueo;
 import Dominio.Grupo;
 import Dominio.InvitacionGato;
+import Dominio.Usuario;
 import com.mysql.cj.conf.PropertyKey;
 import java.io.IOException;
 import java.util.List;
@@ -70,25 +71,39 @@ public class Mensaje {
             if (mensaje.split(" ")[0].equals("/mg")) {
                 String grupo = mensaje.split(" ")[1];
                 GrupoDao gd = new GrupoDao();
-                if (gd.existeGrupo(grupo)) {
-                    for(UnCliente x : gd.obtenerGrupo(grupo).getMiembros()){
-                        x.salida().writeUTF(mensaje.substring(3+grupo.length()));
+                if (gd.obtenerGrupo(grupo) != null) {
+                    cliente.salida().writeUTF(gd.obtenerGrupo(grupo).toString());
+
+                    for (UnCliente c : ServidorMulti.clientes.values()) {
+                        if (!c.getId().equals(cliente.getId())) {
+                            //excepto gente bloqueada
+                            if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
+                                for (Usuario u : gd.obtenerGrupo(grupo).getMiembros()) {
+                                    if (u.getUsername().equals(c.getId())) {
+                                        c.salida().writeUTF("["+grupo+"] "+cliente.getId()+" -> "+mensaje.substring(4 + grupo.length()));
+                                    }
+                                }
+
+                            }
+                        }
                     }
                 }
+                return;
             }
             if (mensaje.split(" ")[0].equals("/grupo")) {
                 //mostrar todos los grupos disponibles
                 GrupoDao gd = new GrupoDao();
-                String opciones = mensaje.contains(" ")?mensaje.split(" ")[1]:"";
+                String opciones = mensaje.contains(" ") ? mensaje.split(" ")[1] : "";
                 if (gd.existeGrupo(opciones)) {//unirse a un grupo
                     gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(opciones));
                     return;
-                }if (!opciones.isBlank()) {//agregar nuevo grupo
+                }
+                if (!opciones.isBlank()) {//agregar nuevo grupo
                     gd.insertarGrupo(new Grupo(opciones, cliente.getId()));
                     gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(opciones));
                     return;
                 }
-                    cliente.salida().writeUTF(gd.listarGrupos().toString());
+                cliente.salida().writeUTF(gd.listarGrupos().toString());
 
                 return;
             }

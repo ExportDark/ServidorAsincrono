@@ -1,5 +1,6 @@
 package Servicio;
 
+import Datos.GrupoDao;
 import Datos.UsuarioDao;
 import Dominio.Usuario;
 import java.io.IOException;
@@ -69,7 +70,9 @@ public class Sesion {
     private String iniciarSesion() throws IOException {
         String cred[] = pedirCredenciales().split(" ");
         if (validarCredenciales(cred[0], cred[1])) {
-            if (ud.iniciarSesion(new Usuario(cred[0], cred[1]))) {
+            Usuario x = new Usuario(cred[0], cred[1]);
+            if (ud.iniciarSesion(x)) {
+                x.setGrupos(new GrupoDao().listarUsuariosGrupo(x));
                 ServidorMulti.cambiarIdCliente(cliente.getId(), cred[0]);
                 return "sesion iniciada";
             }
@@ -82,7 +85,9 @@ public class Sesion {
     private String registrarse() throws IOException {
         String cred[] = pedirCredenciales().split(" ");
         if (validarCredenciales(cred[0], cred[1])) {
+            Usuario x = new Usuario(cred[0], cred[1]);
             if (ud.registrarUsuario(new Usuario(cred[0], cred[1]))) {
+                x.setGrupos(new GrupoDao().listarUsuariosGrupo(x));
                 ServidorMulti.cambiarIdCliente(cliente.getId(), cred[0]);
                 return "registro exitoso";
             }
