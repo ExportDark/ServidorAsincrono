@@ -2,13 +2,13 @@ package Servicio;
 
 import Datos.BloqueoDao;
 import Datos.GatoDao;
+import Datos.GrupoDao;
 import Datos.UsuarioDao;
 import Dominio.Bloqueo;
-import Dominio.GatoRanking;
+import Dominio.Grupo;
 import Dominio.InvitacionGato;
+import com.mysql.cj.conf.PropertyKey;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import servidorasincrono.ServidorMulti.ServidorMulti;
 import servidorasincrono.ServidorMulti.UnCliente;
@@ -29,7 +29,6 @@ public class Mensaje {
             return;
         }
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
-
             if (mensaje.split(" ")[0].equals("/b")) {
                 cliente.salida().writeUTF(bloquearUsuario(mensaje));
                 return;
@@ -55,17 +54,42 @@ public class Mensaje {
                 return;
             }
             if (mensaje.split(" ")[0].equals("/r")) {
-            cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
+                cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
                 return;
             }
             if (mensaje.split(" ")[0].equals("/comp")) {
                 String usuario = mensaje.split(" ")[1];
                 UnCliente destino = ServidorMulti.clientes.get(usuario);
                 if (destino != null) {
-                    //cliente.salida().writeUTF(new GatoDao().compararWinrate(cliente.getId(), usuario));
+                    cliente.salida().writeUTF(new GatoDao().compararWinrate(cliente.getId(), usuario));
                     return;
                 }
                 cliente.salida().writeUTF("usuario no encontrado");
+                return;
+            }
+            if (mensaje.split(" ")[0].equals("/mg")) {
+                String grupo = mensaje.split(" ")[1];
+                GrupoDao gd = new GrupoDao();
+                if (gd.existeGrupo(grupo)) {
+                    for(UnCliente x : gd.obtenerGrupo(grupo).getMiembros()){
+                        x.salida().writeUTF(mensaje.substring(3+grupo.length()));
+                    }
+                }
+            }
+            if (mensaje.split(" ")[0].equals("/grupo")) {
+                //mostrar todos los grupos disponibles
+                GrupoDao gd = new GrupoDao();
+                String opciones = mensaje.contains(" ")?mensaje.split(" ")[1]:"";
+                if (gd.existeGrupo(opciones)) {//unirse a un grupo
+                    gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(opciones));
+                    return;
+                }if (!opciones.isBlank()) {//agregar nuevo grupo
+                    gd.insertarGrupo(new Grupo(opciones, cliente.getId()));
+                    gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(opciones));
+                    return;
+                }
+                    cliente.salida().writeUTF(gd.listarGrupos().toString());
+
                 return;
             }
 
@@ -73,7 +97,7 @@ public class Mensaje {
                 sesion.cerrarSesion();
                 return;
             }
-            enviarBroadcast(mensaje);
+            enviarBroadcast(mensaje); // <- TODOS
             sesion.consumirMensaje();
             return;
         }

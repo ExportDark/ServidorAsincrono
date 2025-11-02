@@ -9,6 +9,7 @@ public class UsuarioDao {
 
     private static final String SQL_SELECT = "SELECT username, password FROM usuario";
     private static final String SQL_INSERT = "INSERT INTO usuario(username, password) VALUES (?, ?)";
+    private static final String insertarGrupoTodos = "INSERT INTO UsuarioGrupo(usuario, grupo) VALUES (?,'TODOS')";
     private static final String SQL_UPDATE = "UPDATE usuario SET password = ? WHERE username = ?";
     private static final String SQL_DELETE = "DELETE FROM usuario WHERE username = ?";
     List<Usuario> usuarios;
@@ -29,7 +30,7 @@ public class UsuarioDao {
         }
         return false;
     }
-  
+
     public Usuario existeUsuario(String usr) {
         usuarios = listar();
         for (Usuario usuario : usuarios) {
@@ -60,16 +61,28 @@ public class UsuarioDao {
     // Insertar nuevo usuario
     public int insertar(Usuario usuario) {
         int registros = 0;
-        try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_INSERT)) {
+        try (Connection conn = Conexion.getConnection(); PreparedStatement pstm1 = conn.prepareStatement(SQL_INSERT); PreparedStatement pstm2 = conn.prepareStatement(insertarGrupoTodos)) {
 
-            stmt.setString(1, usuario.getUsername());
-            stmt.setString(2, usuario.getPassword());
-            registros = stmt.executeUpdate();
+            pstm1.setString(1, usuario.getUsername());
+            pstm1.setString(2, usuario.getPassword());
+            pstm1.executeUpdate();
+            pstm2.setString(1, usuario.getUsername());
+            pstm2.executeUpdate();
 
+            conn.commit();
+            registros = pstm1.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace(System.out);
         }
         return registros;
+    }
+
+    public void insertarGruopoTodos(Usuario usuario) {
+        try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(insertarGrupoTodos)) {
+            stmt.setString(1, usuario.getUsername());
+        } catch (SQLException e) {
+            e.printStackTrace(System.out);
+        }
     }
 
     // Actualizar contraseña
