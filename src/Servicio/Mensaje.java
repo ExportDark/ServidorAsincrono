@@ -4,6 +4,7 @@ import Datos.BloqueoDao;
 import Datos.GatoDao;
 import Datos.UsuarioDao;
 import Dominio.Bloqueo;
+import Dominio.GatoRanking;
 import Dominio.InvitacionGato;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -54,14 +55,14 @@ public class Mensaje {
                 return;
             }
             if (mensaje.split(" ")[0].equals("/r")) {
-                cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
+            cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
                 return;
             }
             if (mensaje.split(" ")[0].equals("/comp")) {
                 String usuario = mensaje.split(" ")[1];
                 UnCliente destino = ServidorMulti.clientes.get(usuario);
                 if (destino != null) {
-                    cliente.salida().writeUTF(new GatoDao().compararWinrate(cliente.getId(), usuario));
+                    //cliente.salida().writeUTF(new GatoDao().compararWinrate(cliente.getId(), usuario));
                     return;
                 }
                 cliente.salida().writeUTF("usuario no encontrado");

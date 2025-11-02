@@ -6,8 +6,11 @@ import Dominio.Usuario;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import servidorasincrono.ServidorMulti.UnCliente;
 
 public class GatoDao {
@@ -19,56 +22,73 @@ public class GatoDao {
     List<Gato> gatos;
 
     public List<GatoRanking> gatoRanking() {
-        List<Gato> lista = listar();
+        List<Gato> lista = listar(); // todas las partidas
         List<GatoRanking> ranking = new ArrayList<>();
 
         for (Gato partida : lista) {
             String ganador = partida.getGanador();
-            GatoRanking grGanador = buscarJugador(ranking, ganador);
-            if (grGanador == null) {
-                grGanador = new GatoRanking(ganador, 0, 0, 0);
-                ranking.add(grGanador);
-            }
-            grGanador.setGanadas(grGanador.getGanadas() + 1);
-        }
-
-        for (Gato partida : lista) {
             String perdedor = partida.getPerdedor();
-            if (perdedor != null && !perdedor.isEmpty()) {
-                GatoRanking grPerdedor = buscarJugador(ranking, perdedor);
-                if (grPerdedor == null) {
-                    grPerdedor = new GatoRanking(perdedor, 0, 0, 0);
-                    ranking.add(grPerdedor);
-                }
-                grPerdedor.setPerdidas(grPerdedor.getPerdidas() + 1);
+            if ("empate".equalsIgnoreCase(ganador)) {
+                sumarEmpate(ranking, partida.getPedro());
+                sumarEmpate(ranking, partida.getPablo());
+                continue;
             }
+            sumarVictoria(ranking, ganador);
+            sumarDerrota(ranking, perdedor);
         }
 
         for (GatoRanking gr : ranking) {
             int ganadas = gr.getGanadas();
             int perdidas = gr.getPerdidas();
-            float winrate = (perdidas > 0) ? (ganadas * 100 / (ganadas + perdidas)) : 100;
+            float winrate = (ganadas + perdidas) > 0 ? (ganadas * 100f / (ganadas + perdidas)) : 0;
             gr.setWinrate(winrate);
         }
-
         ranking.sort((a, b) -> Integer.compare(b.getGanadas(), a.getGanadas()));
-
         return ranking;
     }
 
-    private GatoRanking buscarJugador(List<GatoRanking> lista, String nombre) {
-        for (GatoRanking gr : lista) {
-            if (gr.getJugadorsito().equalsIgnoreCase(nombre)) { // <-- usa equalsIgnoreCase
+    private void sumarVictoria(List<GatoRanking> ranking, String jugador) {
+        GatoRanking existente = buscarJugador(ranking, jugador);
+        if (existente == null) {
+            existente = new GatoRanking(jugador, 0, 0, 0, 0);
+            ranking.add(existente);
+        }
+        existente.setGanadas(existente.getGanadas() + 1);
+    }
+
+    private void sumarDerrota(List<GatoRanking> ranking, String jugador) {
+        GatoRanking existente = buscarJugador(ranking, jugador);
+        if (existente == null) {
+            existente = new GatoRanking(jugador, 0, 0, 0, 0);
+            ranking.add(existente);
+        }
+        existente.setPerdidas(existente.getPerdidas() + 1);
+    }
+
+    private void sumarEmpate(List<GatoRanking> ranking, String jugador) {
+        GatoRanking existente = buscarJugador(ranking, jugador);
+        if (existente == null) {
+            existente = new GatoRanking(jugador, 0, 0, 0, 0);
+            ranking.add(existente);
+        }
+        existente.setEmpates(existente.getEmpates() + 1);
+    }
+
+    private GatoRanking buscarJugador(List<GatoRanking> ranking, String jugador) {
+        for (GatoRanking gr : ranking) {
+            if (gr.getJugadorsito().equals(jugador)) {
                 return gr;
             }
         }
         return null;
     }
-    public String compararWinrate(String cliente,String usuario){
+
+    public String compararWinrate(String cliente, String usuario) {
         GatoRanking jugador1 = buscarJugador(gatoRanking(), cliente);
         GatoRanking jugador2 = buscarJugador(gatoRanking(), usuario);
-        return cliente+" "+jugador1.getWinrate() +"% "+usuario+jugador2.getWinrate()+"%";
+        return cliente + " " + jugador1.getWinrate() + "% " + usuario + jugador2.getWinrate() + "%";
     }
+
     public List<Gato> listar() {
         gatos = new ArrayList<>();
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_SELECT); ResultSet rs = stmt.executeQuery()) {
@@ -78,7 +98,7 @@ public class GatoDao {
                 String pablo = rs.getString("pablo");
                 String ganador = rs.getString("ganador");
                 String perdedor = rs.getString("perdedor");
-                gatos.add(new Gato(pedro, pablo, ganador,perdedor));
+                gatos.add(new Gato(pedro, pablo, ganador, perdedor));
             }
 
         } catch (SQLException e) {

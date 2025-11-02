@@ -62,6 +62,7 @@ public class jugarGato {
 
             if (tableroLleno()) {
                 enviarATodos("¡Empate!");
+                new GatoDao().insertar(new Gato(pedro.getId(), pablo.getId(), "empate","empate"));
                 break;
             }
 

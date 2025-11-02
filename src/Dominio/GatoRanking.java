@@ -3,16 +3,18 @@ public class GatoRanking {
     private String jugadorsito;
     private int ganadas;
     private int perdidas;
+    private int empates;
     private float winrate;
-
+    private int puntos;
     public GatoRanking() {
     }
 
-    public GatoRanking(String jugadorsito, int ganadas, int perdidas, float winrate) {
+    public GatoRanking(String jugadorsito, int ganadas, int perdidas, int empates, float winrate) {
         this.jugadorsito = jugadorsito;
         this.ganadas = ganadas;
         this.perdidas = perdidas;
         this.winrate = winrate;
+        this.empates = empates;
     }
 
     public String getJugadorsito() {
@@ -47,9 +49,21 @@ public class GatoRanking {
         this.winrate = winrate;
     }
 
+    public int getEmpates() {
+        return empates;
+    }
+
+    public void setEmpates(int empates) {
+        this.empates = empates;
+    }
+    public int getPuntos(){
+        return ganadas*2+empates;
+    }
+
     @Override
     public String toString() {
-        return "GatoRanking{" + "jugadorsito=" + jugadorsito + ", ganadas=" + ganadas + ", perdidas=" + perdidas + ", winrate=" + winrate + '}'+"\n";
+        return jugadorsito+" Ganadas: "+ ganadas +" Perdidas: " + perdidas + " Empates: " + empates +" Puntos Totales: "+getPuntos()+" Winrate:  " + winrate +"\n";
     }
+
     
 }
