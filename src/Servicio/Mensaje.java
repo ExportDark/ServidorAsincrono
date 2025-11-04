@@ -26,6 +26,7 @@ public class Mensaje {
         if (cliente.estaJugando()) {
             return;
         }
+        cliente.salida().writeUTF("["+cliente.getGrupo()+"]"+cliente.getId()+" -> ");
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
             String comando = mensaje.split(" ")[0];
             switch (comando) {
@@ -105,12 +106,12 @@ public class Mensaje {
             String[] partes = quienes.split(",");
             for (String quien : partes) {
                 destino = ServidorMulti.clientes.get(quien);
-                destino.salida().writeUTF(cliente.getId() + "-> " + mensaje);
+                destino.salida().writeUTF(cliente.getId() + "-> " + mensaje+"\n");
             }
 
         }
         destino = ServidorMulti.clientes.get(quienes);
-        destino.salida().writeUTF(cliente.getId() + "-> " + mensaje);
+        destino.salida().writeUTF(cliente.getId() + "-> " + mensaje+"\n");
     }
 
     private void enviarBroadcast(String mensaje) throws IOException {
@@ -118,7 +119,7 @@ public class Mensaje {
             if (!c.getId().equals(cliente.getId())&&c.getGrupos().contains(cliente.getGrupo())) {
                 //excepto gente bloqueada
                 if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
-                    c.salida().writeUTF("["+cliente.getGrupo()+"]"+cliente.getId() + "-> " + mensaje);
+                    c.salida().writeUTF("\n["+cliente.getGrupo()+"]"+cliente.getId() + "-> " + mensaje);
                 }
             }
         }

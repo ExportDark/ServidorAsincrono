@@ -27,7 +27,7 @@ public class Sesion {
     }
 
     public void mostrarComandos() throws IOException {
-        cliente.salida().writeUTF("/help -> para mostrar lista de comandos");
+        cliente.salida().writeUTF("/help -> para mostrar lista de comandos\n");
     }
 
     public void mostrarMenu() throws IOException {
@@ -46,13 +46,14 @@ public class Sesion {
                     cliente.salida().writeUTF(mensajito);
                     if (mensajito.equals("sesion iniciada")) {
                         mostrarComandos();
+                        cliente.salida().writeUTF("["+cliente.getGrupo()+"]"+cliente.getId()+" -> ");
                         sesionInvitado = false;
                         menuInicio = false;
                     }
                     break;
                 case "2":
                     mensajito = registrarse();
-                    cliente.salida().writeUTF(mensajito);
+                    cliente.salida().writeUTF(mensajito+"\n");
                     if (mensajito.equals("registro exitoso")) {
                         mostrarComandos();
                         sesionInvitado = false;

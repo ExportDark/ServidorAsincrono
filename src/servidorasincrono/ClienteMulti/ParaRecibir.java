@@ -15,7 +15,7 @@ public class ParaRecibir implements Runnable{
         while(true){
             try {
                 mensaje = entrada.readUTF();
-                System.out.println(mensaje);
+                System.out.print(mensaje);
             } catch (IOException ex) {
             }
         }
