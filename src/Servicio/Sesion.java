@@ -15,17 +15,21 @@ public class Sesion {
     private int mensajesPrueba = 3;
     private boolean menuInicio = true;
     private boolean jugandoGato = false;
+    private ServicioGrupo sGrupo;
 
     public Sesion(UnCliente cliente) {
         this.cliente = cliente;
+        sGrupo = new ServicioGrupo(cliente);
     }
 
     public Sesion() {
         this.cliente = null;
     }
-    public void mostrarComandos() throws IOException{
+
+    public void mostrarComandos() throws IOException {
         cliente.salida().writeUTF("/help -> para mostrar lista de comandos");
     }
+
     public void mostrarMenu() throws IOException {
         while (menuInicio) {
             cliente.salida().writeUTF("""
@@ -70,10 +74,9 @@ public class Sesion {
     private String iniciarSesion() throws IOException {
         String cred[] = pedirCredenciales().split(" ");
         if (validarCredenciales(cred[0], cred[1])) {
-            Usuario x = new Usuario(cred[0], cred[1]);
-            if (ud.iniciarSesion(x)) {
-                x.setGrupos(new GrupoDao().listarUsuariosGrupo(x));
+            if (ud.iniciarSesion(new Usuario(cred[0], cred[1]))) {
                 ServidorMulti.cambiarIdCliente(cliente.getId(), cred[0]);
+                cliente.setGrupos(sGrupo.listarMisGrupos());
                 return "sesion iniciada";
             }
             return "usr o psw incorrectos";
@@ -85,9 +88,8 @@ public class Sesion {
     private String registrarse() throws IOException {
         String cred[] = pedirCredenciales().split(" ");
         if (validarCredenciales(cred[0], cred[1])) {
-            Usuario x = new Usuario(cred[0], cred[1]);
             if (ud.registrarUsuario(new Usuario(cred[0], cred[1]))) {
-                x.setGrupos(new GrupoDao().listarUsuariosGrupo(x));
+                cliente.setGrupos(sGrupo.listarMisGrupos());
                 ServidorMulti.cambiarIdCliente(cliente.getId(), cred[0]);
                 return "registro exitoso";
             }
@@ -98,8 +100,8 @@ public class Sesion {
     }
 
     public void cerrarSesion() throws IOException {
-        cliente.salida().writeUTF("cerro sesion: "+cliente.getId());
-        
+        cliente.salida().writeUTF("cerro sesion: " + cliente.getId());
+
         menuInicio = true;
     }
 
@@ -117,16 +119,20 @@ public class Sesion {
         }
         return usr + " " + psw;
     }
-    public boolean estaJugandoGato(){
+
+    public boolean estaJugandoGato() {
         return this.jugandoGato;
     }
-    public void asignarJugandoGato(boolean jugandoGato){
-    this.jugandoGato=jugandoGato;
+
+    public void asignarJugandoGato(boolean jugandoGato) {
+        this.jugandoGato = jugandoGato;
     }
+
     public boolean esInvitado() {
         return this.sesionInvitado;
     }
-    public void setInvitado(boolean invitado){
+
+    public void setInvitado(boolean invitado) {
         this.sesionInvitado = invitado;
     }
 

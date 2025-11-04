@@ -18,7 +18,7 @@ public class UnCliente implements Runnable {
     private final Sesion sesion;
     private final Mensaje mensaje;
     private boolean estaJugando;
-    private String grupo;
+    private String grupo = "TODOS";
     private List<String> grupos;
     UsuarioDao ud = new UsuarioDao();
 
@@ -37,7 +37,7 @@ public class UnCliente implements Runnable {
     public List<String> getGrupos() {
         return grupos;
     }
-    
+
     public UnCliente(Socket socket, String id) throws IOException {
         this.socket = socket;
         this.salida = new DataOutputStream(socket.getOutputStream());

@@ -27,7 +27,6 @@ public class Mensaje {
             return;
         }
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
-
             String comando = mensaje.split(" ")[0];
             switch (comando) {
                 case "@":
@@ -42,8 +41,12 @@ public class Mensaje {
                     break;
                 case "/grupo":
                     cliente.salida().writeUTF(sGrupo.grupo(mensaje));
+                    break;
                 case "/grupos":
                     cliente.salida().writeUTF(sGrupo.mostrarGrupos().toString());
+                    break;
+                case "/misgrupos":
+                    cliente.salida().writeUTF(sGrupo.listarMisGrupos().toString());
                     break;
                 case "/creargrupo":
                     cliente.salida().writeUTF(sGrupo.crearGrupo(mensaje));
@@ -59,6 +62,7 @@ public class Mensaje {
                     break;
                 case "/salirgrupo":
                     cliente.salida().writeUTF(sGrupo.salirGrupo(mensaje));
+                    break;
                 case "/bloquear":
                     cliente.salida().writeUTF(sUsuario.bloquearUsuario(mensaje));
                     break;
@@ -86,7 +90,7 @@ public class Mensaje {
                 default:
                     enviarBroadcast(mensaje); // <- TODOS
                     sesion.consumirMensaje();
-            }
+            }return;
         }
         cliente.salida().writeUTF("prueba agotada");
         sesion.setMenuInicio(true);
@@ -114,7 +118,7 @@ public class Mensaje {
             if (!c.getId().equals(cliente.getId())&&c.getGrupos().contains(cliente.getGrupo())) {
                 //excepto gente bloqueada
                 if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
-                    c.salida().writeUTF(cliente.getId() + "-> " + mensaje);
+                    c.salida().writeUTF("["+cliente.getGrupo()+"]"+cliente.getId() + "-> " + mensaje);
                 }
             }
         }

@@ -15,11 +15,18 @@ public class ServicioGrupo {
         this.cliente = cliente;
     }
 
+    public boolean esMiembro(String grupo) {
+        return listarMisGrupos().contains(grupo);
+    }
+
     public String grupo(String mensaje) {
-        //switch grupo (enviar mensajes solo grupo)
-        if (true) {
-            cliente.setGrupo(mensaje);
-            return "en grupo: " + mensaje;
+        String grupo = mensaje.split(" ")[1];
+        if (gd.existeGrupo(grupo)) {
+            if (esMiembro(grupo)) {
+                cliente.setGrupo(grupo);
+                return "en grupo: " + grupo;
+            }return "no eres miembro de "+ grupo;
+
         }
         return "grupo no existe";
     }
@@ -29,17 +36,19 @@ public class ServicioGrupo {
     }
 
     public String crearGrupo(String mensaje) {
-        if (!gd.existeGrupo(mensaje)) {
-            gd.insertarGrupo(new Grupo(mensaje, cliente.getId()));
-            return "grupo " + mensaje + " creado";
+        String grupo = mensaje.split(" ")[1];
+        if (!gd.existeGrupo(grupo)) {
+            gd.insertarGrupo(new Grupo(grupo, cliente.getId()));
+            return "grupo " + grupo + " creado";
         }
         return "grupo ya existe";
     }
 
     public String eliminarGrupo(String mensaje) {
-        if (gd.existeGrupo(mensaje)) {
-            gd.eliminarGrupo(mensaje);
-            return "grupo " + mensaje + " eliminado";
+        String grupo = mensaje.split(" ")[1];
+        if (gd.existeGrupo(grupo)) {
+            gd.eliminarGrupo(grupo);
+            return "grupo " + grupo + " eliminado";
         }
         return "grupo no existe";
     }
@@ -53,21 +62,24 @@ public class ServicioGrupo {
     }
 
     public String entrarGrupo(String mensaje) {
-        String partes[] = mensaje.split(" ");
-        if (gd.existeGrupo(partes[1])) {
-            gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(partes[1]));
-            return "entraste al grupo " + partes[1];
+        String grupo = mensaje.split(" ")[1];
+        if (gd.existeGrupo(grupo)) {
+            gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(grupo));
+            return "entraste al grupo " + grupo;
         }
         return "grupo no existe";
     }
 
     public String salirGrupo(String mensaje) {
-        String partes[] = mensaje.split(" ");
-        if (gd.existeGrupo(partes[1])) {
-            gd.eliminarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(partes[1]));
-            return "saliste del grupo " + partes[1];
+        String grupo = mensaje.split(" ")[1];
+        if (gd.existeGrupo(grupo)) {
+            gd.eliminarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(grupo));
+            return "saliste del grupo " + grupo;
         }
         return "grupo no existe";
     }
-}
 
+    public List<String> listarMisGrupos() {
+        return gd.listarMisGrupos(cliente.getId());
+    }
+}
