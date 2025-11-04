@@ -20,6 +20,9 @@
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Dominio/Grupo.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Dominio/Usuario.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Datos/GrupoDao.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/Sesion.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Datos/UsuarioDao.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Dominio/UsuarioGrupo.java</file>
         </group>
     </open-files>
 </project-private>

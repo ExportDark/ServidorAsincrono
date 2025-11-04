@@ -1,20 +1,12 @@
 package servidorasincrono.ServidorMulti;
 
-import Datos.BloqueoDao;
 import Datos.UsuarioDao;
-import Dominio.Bloqueo;
-import Dominio.Usuario;
 import Servicio.Mensaje;
 import Servicio.Sesion;
-import com.sun.source.tree.ContinueTree;
-import java.io.BufferedReader;
-import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.Socket;
-import java.util.ArrayList;
 import java.util.List;
 
 public class UnCliente implements Runnable {
@@ -26,8 +18,26 @@ public class UnCliente implements Runnable {
     private final Sesion sesion;
     private final Mensaje mensaje;
     private boolean estaJugando;
+    private String grupo;
+    private List<String> grupos;
     UsuarioDao ud = new UsuarioDao();
 
+    public void setGrupo(String grupo) {
+        this.grupo = grupo;
+    }
+
+    public String getGrupo() {
+        return grupo;
+    }
+
+    public void setGrupos(List<String> grupos) {
+        this.grupos = grupos;
+    }
+
+    public List<String> getGrupos() {
+        return grupos;
+    }
+    
     public UnCliente(Socket socket, String id) throws IOException {
         this.socket = socket;
         this.salida = new DataOutputStream(socket.getOutputStream());

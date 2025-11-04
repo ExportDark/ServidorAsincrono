@@ -24,7 +24,7 @@ public class Sesion {
         this.cliente = null;
     }
     public void mostrarComandos() throws IOException{
-        cliente.salida().writeUTF("@{usr/s} -> para enviar UM\n/g {usr} para invitar a jugar Gato \n/b {usr} -> bloquear un usuario\n/ub -> desbloquear usuarios\n/lb -> listar bloqueados\n/exit -> para salir de la app");
+        cliente.salida().writeUTF("/help -> para mostrar lista de comandos");
     }
     public void mostrarMenu() throws IOException {
         while (menuInicio) {

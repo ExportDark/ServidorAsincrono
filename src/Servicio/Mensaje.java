@@ -1,16 +1,8 @@
 package Servicio;
 
 import Datos.BloqueoDao;
-import Datos.GatoDao;
-import Datos.GrupoDao;
-import Datos.UsuarioDao;
 import Dominio.Bloqueo;
-import Dominio.Grupo;
-import Dominio.InvitacionGato;
-import Dominio.Usuario;
-import com.mysql.cj.conf.PropertyKey;
 import java.io.IOException;
-import java.util.List;
 import servidorasincrono.ServidorMulti.ServidorMulti;
 import servidorasincrono.ServidorMulti.UnCliente;
 
@@ -18,185 +10,87 @@ public class Mensaje {
 
     private final UnCliente cliente;
     private final Sesion sesion;
+    ServicioUsuarios sUsuario;
+    ServicioGato sGato;
+    ServicioGrupo sGrupo;
 
     public Mensaje(UnCliente cliente, Sesion sesion) {
         this.cliente = cliente;
         this.sesion = sesion;
+        sUsuario = new ServicioUsuarios(cliente);
+        sGato = new ServicioGato(cliente);
+        sGrupo = new ServicioGrupo(cliente);
     }
 
     public void procesarMensaje(String mensaje) throws IOException {
-        //cambiar a switch
         if (cliente.estaJugando()) {
             return;
         }
         if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
-            if (mensaje.split(" ")[0].equals("/b")) {
-                cliente.salida().writeUTF(bloquearUsuario(mensaje));
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/ub")) {
-                cliente.salida().writeUTF(desbloquearUsuario(mensaje));
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/lb")) {
-                cliente.salida().writeUTF(listarBloqueados());
-            }
-            if (mensaje.startsWith("@")) {
-                enviarUMcast(mensaje);
-                sesion.consumirMensaje();
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/g")) {
-                invitarGato(mensaje.split(" ")[1]);
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/ga")) {
-                aceptarGato(mensaje.split(" ")[1]);
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/r")) {
-                cliente.salida().writeUTF(new GatoDao().gatoRanking().toString());
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/comp")) {
-                String usuario = mensaje.split(" ")[1];
-                UnCliente destino = ServidorMulti.clientes.get(usuario);
-                if (destino != null) {
-                    cliente.salida().writeUTF(new GatoDao().compararWinrate(cliente.getId(), usuario));
-                    return;
-                }
-                cliente.salida().writeUTF("usuario no encontrado");
-                return;
-            }
-            if (mensaje.split(" ")[0].equals("/mg")) {
-                String grupo = mensaje.split(" ")[1];
-                GrupoDao gd = new GrupoDao();
-                if (gd.obtenerGrupo(grupo) != null) {
-                    cliente.salida().writeUTF(gd.obtenerGrupo(grupo).toString());
 
-                    for (UnCliente c : ServidorMulti.clientes.values()) {
-                        if (!c.getId().equals(cliente.getId())) {
-                            //excepto gente bloqueada
-                            if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
-                                for (Usuario u : gd.obtenerGrupo(grupo).getMiembros()) {
-                                    if (u.getUsername().equals(c.getId())) {
-                                        c.salida().writeUTF("["+grupo+"] "+cliente.getId()+" -> "+mensaje.substring(4 + grupo.length()));
-                                    }
-                                }
-
-                            }
-                        }
-                    }
-                }
-                return;
+            String comando = mensaje.split(" ")[0];
+            switch (comando) {
+                case "@":
+                    enviarUMcast(mensaje);
+                    sesion.consumirMensaje();
+                    break;
+                case "/agregar":
+                    cliente.salida().writeUTF(sUsuario.agregarAmigo(mensaje));
+                    break;
+                case "/eliminar":
+                    cliente.salida().writeUTF(sUsuario.agregarAmigo(mensaje));
+                    break;
+                case "/grupo":
+                    cliente.salida().writeUTF(sGrupo.grupo(mensaje));
+                case "/grupos":
+                    cliente.salida().writeUTF(sGrupo.mostrarGrupos().toString());
+                    break;
+                case "/creargrupo":
+                    cliente.salida().writeUTF(sGrupo.crearGrupo(mensaje));
+                    break;
+                case "/eliminargrupo":
+                    cliente.salida().writeUTF(sGrupo.eliminarGrupo(mensaje));
+                    break;
+                case "/nombregrupo":
+                    cliente.salida().writeUTF(sGrupo.cambiarNombreGrupo(mensaje));
+                    break;
+                case "/entrargrupo":
+                    cliente.salida().writeUTF(sGrupo.entrarGrupo(mensaje));
+                    break;
+                case "/salirgrupo":
+                    cliente.salida().writeUTF(sGrupo.salirGrupo(mensaje));
+                case "/bloquear":
+                    cliente.salida().writeUTF(sUsuario.bloquearUsuario(mensaje));
+                    break;
+                case "/desbloquear":
+                    cliente.salida().writeUTF(sUsuario.desbloquearUsuario(mensaje));
+                    break;
+                case "/listarbloqueados":
+                    cliente.salida().writeUTF(sUsuario.listarBloqueados());
+                    break;
+                case "/invitargato":
+                    cliente.salida().writeUTF(sGato.invitarGato(mensaje));
+                    break;
+                case "/aceptargato":
+                    cliente.salida().writeUTF(sGato.aceptarGato(mensaje));
+                    break;
+                case "/gatoRanking":
+                    cliente.salida().writeUTF(sGato.gatoRanking().toString());
+                    break;
+                case "/comparargato":
+                    cliente.salida().writeUTF(sGato.compararRanking(cliente.getId(), mensaje));
+                    break;
+                case "/salir":
+                    sesion.cerrarSesion();
+                    break;
+                default:
+                    enviarBroadcast(mensaje); // <- TODOS
+                    sesion.consumirMensaje();
             }
-            if (mensaje.split(" ")[0].equals("/grupo")) {
-                //mostrar todos los grupos disponibles
-                GrupoDao gd = new GrupoDao();
-                String opciones = mensaje.contains(" ") ? mensaje.split(" ")[1] : "";
-                if (gd.existeGrupo(opciones)) {//unirse a un grupo
-                    gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(opciones));
-                    return;
-                }
-                if (!opciones.isBlank()) {//agregar nuevo grupo
-                    gd.insertarGrupo(new Grupo(opciones, cliente.getId()));
-                    gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(opciones));
-                    return;
-                }
-                cliente.salida().writeUTF(gd.listarGrupos().toString());
-
-                return;
-            }
-
-            if (mensaje.split(" ")[0].toLowerCase().equals("/exit")) {
-                sesion.cerrarSesion();
-                return;
-            }
-            enviarBroadcast(mensaje); // <- TODOS
-            sesion.consumirMensaje();
-            return;
         }
         cliente.salida().writeUTF("prueba agotada");
         sesion.setMenuInicio(true);
         sesion.setInvitado(true);
-    }
-
-    private void aceptarGato(String usuario) throws IOException {
-        UnCliente invitador = ServidorMulti.clientes.get(usuario);
-        if (invitador != null) {
-            List<InvitacionGato> li = new InvitacionGato().getListaInvitaciones();
-            cliente.salida().writeUTF(li.toString() + " : " + li.size());
-            for (InvitacionGato ig : li) {
-                cliente.salida().writeUTF(ig.getPedro() + " - " + ig.getPablo());
-                if (ig.getPedro().equals(invitador.getId()) && ig.getPablo().equals(cliente.getId())) {
-                    invitador.salida().writeUTF("invitacion aceptada :" + cliente.getId());
-                    cliente.asignarEstaJugando(true);
-                    invitador.asignarEstaJugando(true);
-                    new jugarGato(invitador, cliente);
-                    return;
-                }
-            }
-            cliente.salida().writeUTF("sin invitaciones pendientes");
-            return;
-        }
-
-        cliente.salida().writeUTF("usuario no encontrado");
-        return;
-    }
-
-    private void invitarGato(String usuario) throws IOException {
-        UnCliente destino = ServidorMulti.clientes.get(usuario);
-        if (destino != null) {
-            cliente.salida().writeUTF("enviaste invitacion a : " + destino.getId());
-            InvitacionGato x = new InvitacionGato(cliente.getId(), destino.getId());
-            destino.salida().writeUTF("recibiste una invitacion (jugar gato) de ->" + cliente.getId() + " /ga {usr} -> para aceptar invitacion");
-            return;
-        }
-        cliente.salida().writeUTF("usuario no encontrado");
-        return;
-    }
-
-    private String bloquearUsuario(String mensaje) {
-        String partes[] = mensaje.split(" ");
-        BloqueoDao x = new BloqueoDao();
-        Bloqueo b = new Bloqueo(cliente.getId(), partes[1]);
-        UsuarioDao ud = new UsuarioDao();
-        if (!x.estaBloqueado(b)) {
-            if (!partes[1].equals(cliente.getId())) {
-                if (ud.existeUsuario(partes[1]) != null) {
-                    x.bloquear(new Bloqueo(cliente.getId(), partes[1]));
-                    return "usuario bloqueado " + partes[1];
-                }
-                return "usuario no existe";
-            }
-            return "eres tu mismo";
-        }
-        return "usuario ya bloqueado";
-
-    }
-
-    private String listarBloqueados() {
-        List<Bloqueo> lista = new BloqueoDao().listarBloqueados(new Bloqueo(cliente.getId(), ""));
-        StringBuilder bloqueados = new StringBuilder();
-        for (Bloqueo b : lista) {
-            bloqueados.append(b.getPablo() + "\n");
-        }
-        return bloqueados.toString();
-    }
-
-    private String desbloquearUsuario(String mensaje) {
-        String partes[] = mensaje.split(" ");
-        BloqueoDao x = new BloqueoDao();
-        Bloqueo b = new Bloqueo(cliente.getId(), partes[1]);
-        UsuarioDao ud = new UsuarioDao();
-        if (x.estaBloqueado(b)) {
-            if (ud.existeUsuario(partes[1]) != null) {
-                x.desbloquear(new Bloqueo(cliente.getId(), partes[1]));
-                return "usuario desbloqueado " + partes[1];
-            }
-            return "usuario no existe";
-        }
-        return "usuario no esta bloqueado";
 
     }
 
@@ -217,7 +111,7 @@ public class Mensaje {
 
     private void enviarBroadcast(String mensaje) throws IOException {
         for (UnCliente c : ServidorMulti.clientes.values()) {
-            if (!c.getId().equals(cliente.getId())) {
+            if (!c.getId().equals(cliente.getId())&&c.getGrupos().contains(cliente.getGrupo())) {
                 //excepto gente bloqueada
                 if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
                     c.salida().writeUTF(cliente.getId() + "-> " + mensaje);

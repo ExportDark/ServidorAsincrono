@@ -21,7 +21,7 @@ public class GrupoDao {
     List<Usuario> usuarios;
     List<UsuarioGrupo> usuariogrupo;
     
-    
+        
     public List<Grupo> listarGrupos() {//mostrar todos los grupos (nombre, creador)
         grupos = new ArrayList<>();
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_SELECT_G); ResultSet rs = stmt.executeQuery()) {
@@ -67,11 +67,11 @@ public class GrupoDao {
         return registros;
     }
 
-    public int eliminarGrupo(Grupo grupo) {
+    public int eliminarGrupo(String nombre) {
         int registros = 0;
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_DELETE_G)) {
 
-            stmt.setString(1, grupo.getNombre());
+            stmt.setString(1, nombre);
             registros = stmt.executeUpdate();
 
         } catch (SQLException e) {
@@ -160,11 +160,11 @@ public class GrupoDao {
         return registros;
     }
 
-    public int eliminarUsuarioGrupo(Usuario usuario, Grupo grupo) {
+    public int eliminarUsuarioGrupo(String usuario, Grupo grupo) {
         int registros = 0;
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_DELETE_UG)) {
 
-            stmt.setString(1, usuario.getUsername());
+            stmt.setString(1, usuario);
             stmt.setString(1, grupo.getNombre());
             registros = stmt.executeUpdate();
 
