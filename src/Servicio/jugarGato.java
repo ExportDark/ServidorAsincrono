@@ -29,6 +29,7 @@ public class jugarGato {
             UnCliente rival = (jugadorActual == pedro) ? pablo : pedro;
             char simbolo = (jugadorActual == pedro) ? 'X' : 'O';
             jugadorActual.salida().writeUTF("Tu turno, " + jugadorActual.getId() + ". Eres '" + simbolo + "'");
+            jugadorActual.salida().writeUTF("Esperando a que " + rival.getId() + " termine su turno");
             boolean valido = false;
             while (!valido) {
                 int fila = 0;
@@ -53,7 +54,7 @@ public class jugarGato {
             enviarATodos(imprimirTablero());
 
             if (hayGanador(simbolo)) {
-                enviarATodos("¡Jugador " + jugadorActual.getId() + " (" + simbolo + ") ha ganado!");
+                enviarATodos("Jugador " + jugadorActual.getId() + " (" + simbolo + ") ha ganado!");
                 pedro.asignarEstaJugando(false);
                 pablo.asignarEstaJugando(false);
                 new GatoDao().insertar(new Gato(pedro.getId(), pablo.getId(), jugadorActual.getId(),rival.getId()));

@@ -2,7 +2,6 @@ package Servicio;
 
 import Datos.GrupoDao;
 import Dominio.Grupo;
-import Dominio.Usuario;
 import java.util.List;
 import servidorasincrono.ServidorMulti.UnCliente;
 
@@ -61,13 +60,13 @@ public class ServicioGrupo {
         return "grupo no existe";
     }
 
-    public String entrarGrupo(String mensaje) {
+    public boolean entrarGrupo(String mensaje) {
         String grupo = mensaje.split(" ")[1];
         if (gd.existeGrupo(grupo)) {
             gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(grupo));
-            return "entraste al grupo " + grupo;
+            return true;
         }
-        return "grupo no existe";
+        return false;
     }
 
     public String salirGrupo(String mensaje) {
@@ -81,5 +80,13 @@ public class ServicioGrupo {
 
     public List<String> listarMisGrupos() {
         return gd.listarMisGrupos(cliente.getId());
+    }
+
+    public boolean insertarMensajeGrupo(String mensaje) {
+        return gd.insertarMensajeGrupo(cliente.getId(),cliente.getGrupo(),mensaje);
+    }
+
+    String listarMensajesGrupo(String grupo) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
     }
 }

@@ -1,6 +1,7 @@
 package Datos;
 
 import Dominio.Grupo;
+import Dominio.MensajeGrupo;
 import Dominio.Usuario;
 import Dominio.UsuarioGrupo;
 import java.sql.*;
@@ -17,9 +18,11 @@ public class GrupoDao {
     private static final String SQL_SELECT_UG = "SELECT usuario, grupo FROM usuariogrupo";
     private static final String SQL_INSERT_UG = "INSERT INTO usuariogrupo(usuario, grupo) VALUES (?, ?)";
     private static final String SQL_DELETE_UG = "DELETE FROM usuariogrupo WHERE  usuario = ? and grupo = ?";
+
+    private static final String SQL_SELECT_MG = "SELECT usuario, grupo, mensaje FROM mensajegrupo";
+    private static final String SQL_INSERT_MG = "INSERT INTO mensajegrupo(usuario,grupo,mensaje) VALUES (?, ?, ?)";
     List<Grupo> grupos;
     List<Usuario> usuarios;
-    List<UsuarioGrupo> usuariogrupo;
 
     public List<Grupo> listarGrupos() {//mostrar todos los grupos (nombre, creador)
         grupos = new ArrayList<>();
@@ -172,5 +175,34 @@ public class GrupoDao {
             e.printStackTrace(System.out);
         }
         return registros;
+    }
+
+    public boolean insertarMensajeGrupo(String id, String grupo, String mensaje) {
+        try (Connection conn = Conexion.getConnection(); PreparedStatement pstm = conn.prepareStatement(SQL_INSERT_MG)) {
+            pstm.setString(1, id);
+            pstm.setString(2, grupo);
+            pstm.setString(3, mensaje);
+            pstm.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            e.printStackTrace(System.out);
+        }return false;
+    }
+
+    public List<MensajeGrupo> listarMensajesGrupo(String grupo) {
+        List<MensajeGrupo> lista = new ArrayList<>();
+        try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_SELECT_MG); ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                if (grupo.equals(rs.getString("grupo"))) {
+                    String usuario = rs.getString("usuario");
+                    String mensaje = rs.getString("mensaje");
+                    lista.add(new MensajeGrupo(usuario, grupo, mensaje));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace(System.out);
+        }
+        return lista;
     }
 }

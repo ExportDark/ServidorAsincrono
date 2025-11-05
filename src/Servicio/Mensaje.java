@@ -26,10 +26,13 @@ public class Mensaje {
         if (cliente.estaJugando()) {
             return;
         }
-        cliente.salida().writeUTF("["+cliente.getGrupo()+"]"+cliente.getId()+" -> ");
-        if (!sesion.esInvitado() || sesion.getMensajesRestantes() > 0) {
+        cliente.salida().writeUTF("[" + cliente.getGrupo() + "]" + cliente.getId() + "-> " + mensaje);
+        if (!sesion.esInvitado()) {
             String comando = mensaje.split(" ")[0];
             switch (comando) {
+                case "/help":
+                    cliente.salida().writeUTF(sesion.getComandos());
+                    break;
                 case "@":
                     enviarUMcast(mensaje);
                     sesion.consumirMensaje();
@@ -59,7 +62,7 @@ public class Mensaje {
                     cliente.salida().writeUTF(sGrupo.cambiarNombreGrupo(mensaje));
                     break;
                 case "/entrargrupo":
-                    cliente.salida().writeUTF(sGrupo.entrarGrupo(mensaje));
+                    if (sGrupo.entrarGrupo(mensaje))cliente.salida().writeUTF(sGrupo.listarMensajesGrupo(cliente.getGrupo()));
                     break;
                 case "/salirgrupo":
                     cliente.salida().writeUTF(sGrupo.salirGrupo(mensaje));
@@ -83,7 +86,7 @@ public class Mensaje {
                     cliente.salida().writeUTF(sGato.gatoRanking().toString());
                     break;
                 case "/comparargato":
-                    cliente.salida().writeUTF(sGato.compararRanking(cliente.getId(), mensaje));
+                    cliente.salida().writeUTF(sGato.compararRanking(cliente.getId(), mensaje.split(" ")[1]));
                     break;
                 case "/salir":
                     sesion.cerrarSesion();
@@ -91,11 +94,16 @@ public class Mensaje {
                 default:
                     enviarBroadcast(mensaje); // <- TODOS
                     sesion.consumirMensaje();
-            }return;
+            }
+            return;
         }
-        cliente.salida().writeUTF("prueba agotada");
-        sesion.setMenuInicio(true);
-        sesion.setInvitado(true);
+        if (sesion.getMensajesRestantes() <= 1) {
+            cliente.salida().writeUTF("prueba agotada");
+            sesion.setMenuInicio(true);
+            sesion.setInvitado(true);
+        }
+        enviarBroadcast(mensaje); // <- TODOS
+        sesion.consumirMensaje();
 
     }
 
@@ -106,20 +114,21 @@ public class Mensaje {
             String[] partes = quienes.split(",");
             for (String quien : partes) {
                 destino = ServidorMulti.clientes.get(quien);
-                destino.salida().writeUTF(cliente.getId() + "-> " + mensaje+"\n");
+                destino.salida().writeUTF(cliente.getId() + "-> " + mensaje);
             }
 
         }
         destino = ServidorMulti.clientes.get(quienes);
-        destino.salida().writeUTF(cliente.getId() + "-> " + mensaje+"\n");
+        destino.salida().writeUTF(cliente.getId() + "-> " + mensaje + "\n");
     }
 
     private void enviarBroadcast(String mensaje) throws IOException {
         for (UnCliente c : ServidorMulti.clientes.values()) {
-            if (!c.getId().equals(cliente.getId())&&c.getGrupos().contains(cliente.getGrupo())) {
+            if (!c.getId().equals(cliente.getId()) && c.getGrupos().contains(cliente.getGrupo())) {
                 //excepto gente bloqueada
                 if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
-                    c.salida().writeUTF("\n["+cliente.getGrupo()+"]"+cliente.getId() + "-> " + mensaje);
+                    c.salida().writeUTF(sGrupo.insertarMensajeGrupo(mensaje)?"insertado":"no insertado");
+                    c.salida().writeUTF("[" + cliente.getGrupo() + "]" + cliente.getId() + "-> " + mensaje);
                 }
             }
         }

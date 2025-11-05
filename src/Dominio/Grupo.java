@@ -1,7 +1,6 @@
 package Dominio;
 
 import java.util.List;
-import servidorasincrono.ServidorMulti.UnCliente;
 
 public class Grupo {
 
@@ -40,7 +39,7 @@ public class Grupo {
 
     @Override
     public String toString() {
-        return "Nombre: " + nombre + " Creador: "+creador+ " Miembros: " + miembros+"\n";
+        return "Nombre: " + nombre + " Creador: "+creador +"\n";
     }
 
 }
