@@ -37,7 +37,12 @@ public class UnCliente implements Runnable {
     public List<String> getGrupos() {
         return grupos;
     }
-
+    public void quitarGrupo(String grupo){
+        this.grupos.remove(grupo);
+    }
+    public void agregarGrupo(String grupo){
+        this.grupos.add(grupo);
+    }
     public UnCliente(Socket socket, String id) throws IOException {
         this.socket = socket;
         this.salida = new DataOutputStream(socket.getOutputStream());

@@ -2,6 +2,8 @@ package Servicio;
 
 import Datos.GrupoDao;
 import Dominio.Grupo;
+import Dominio.MensajeGrupo;
+import java.io.IOException;
 import java.util.List;
 import servidorasincrono.ServidorMulti.UnCliente;
 
@@ -24,7 +26,8 @@ public class ServicioGrupo {
             if (esMiembro(grupo)) {
                 cliente.setGrupo(grupo);
                 return "en grupo: " + grupo;
-            }return "no eres miembro de "+ grupo;
+            }
+            return "no eres miembro de " + grupo;
 
         }
         return "grupo no existe";
@@ -60,19 +63,34 @@ public class ServicioGrupo {
         return "grupo no existe";
     }
 
-    public boolean entrarGrupo(String mensaje) {
+    public void entrarGrupo(String mensaje) throws IOException {
         String grupo = mensaje.split(" ")[1];
+        if (cliente.getGrupos().contains(grupo)) {
+            cliente.salida().writeUTF("ya formas parte de este grupo");
+            return;
+        }
         if (gd.existeGrupo(grupo)) {
             gd.insertarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(grupo));
-            return true;
+            cliente.agregarGrupo(grupo);
+            cliente.salida().writeUTF("entraste al grupo "+grupo);
+            for (MensajeGrupo x : listarMensajesGrupo(grupo)) {
+                cliente.salida().writeUTF("[" + grupo + "]" + x.getUsuario() + " -> " + x.getMensaje());
+            }
+            return;
         }
-        return false;
+        cliente.salida().writeUTF("grupo "+grupo+" no encontrado");
     }
 
     public String salirGrupo(String mensaje) {
         String grupo = mensaje.split(" ")[1];
+        if (!cliente.getGrupos().contains(grupo)) {
+            return "no eres miembro de este grupo";
+        }if (grupo.equals("TODOS")) {
+            return "accion denegada";
+        }
         if (gd.existeGrupo(grupo)) {
             gd.eliminarUsuarioGrupo(cliente.getId(), gd.obtenerGrupo(grupo));
+            cliente.quitarGrupo(grupo);
             return "saliste del grupo " + grupo;
         }
         return "grupo no existe";
@@ -82,11 +100,12 @@ public class ServicioGrupo {
         return gd.listarMisGrupos(cliente.getId());
     }
 
-    public boolean insertarMensajeGrupo(String mensaje) {
-        return gd.insertarMensajeGrupo(cliente.getId(),cliente.getGrupo(),mensaje);
+    public void insertarMensajeGrupo(String mensaje) {
+        gd.insertarMensajeGrupo(cliente.getId(), cliente.getGrupo(), mensaje);
+
     }
 
-    String listarMensajesGrupo(String grupo) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    public List<MensajeGrupo> listarMensajesGrupo(String grupo) {
+        return gd.listarMensajesGrupo(grupo);
     }
 }

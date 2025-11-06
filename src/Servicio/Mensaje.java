@@ -2,6 +2,7 @@ package Servicio;
 
 import Datos.BloqueoDao;
 import Dominio.Bloqueo;
+import Dominio.MensajeGrupo;
 import java.io.IOException;
 import servidorasincrono.ServidorMulti.ServidorMulti;
 import servidorasincrono.ServidorMulti.UnCliente;
@@ -26,7 +27,9 @@ public class Mensaje {
         if (cliente.estaJugando()) {
             return;
         }
-        cliente.salida().writeUTF("[" + cliente.getGrupo() + "]" + cliente.getId() + "-> " + mensaje);
+        if (!mensaje.startsWith("/") || mensaje.startsWith("@")) {
+            cliente.salida().writeUTF("[" + cliente.getGrupo() + "]" + cliente.getId() + "-> " + mensaje);
+        }
         if (!sesion.esInvitado()) {
             String comando = mensaje.split(" ")[0];
             switch (comando) {
@@ -62,7 +65,7 @@ public class Mensaje {
                     cliente.salida().writeUTF(sGrupo.cambiarNombreGrupo(mensaje));
                     break;
                 case "/entrargrupo":
-                    if (sGrupo.entrarGrupo(mensaje))cliente.salida().writeUTF(sGrupo.listarMensajesGrupo(cliente.getGrupo()));
+                    sGrupo.entrarGrupo(mensaje);
                     break;
                 case "/salirgrupo":
                     cliente.salida().writeUTF(sGrupo.salirGrupo(mensaje));
@@ -127,7 +130,7 @@ public class Mensaje {
             if (!c.getId().equals(cliente.getId()) && c.getGrupos().contains(cliente.getGrupo())) {
                 //excepto gente bloqueada
                 if (!new BloqueoDao().comuniacionBloqueada(new Bloqueo(cliente.getId(), c.getId()))) {
-                    c.salida().writeUTF(sGrupo.insertarMensajeGrupo(mensaje)?"insertado":"no insertado");
+                    sGrupo.insertarMensajeGrupo(mensaje);
                     c.salida().writeUTF("[" + cliente.getGrupo() + "]" + cliente.getId() + "-> " + mensaje);
                 }
             }

@@ -168,7 +168,7 @@ public class GrupoDao {
         try (Connection conn = Conexion.getConnection(); PreparedStatement stmt = conn.prepareStatement(SQL_DELETE_UG)) {
 
             stmt.setString(1, usuario);
-            stmt.setString(1, grupo.getNombre());
+            stmt.setString(2, grupo.getNombre());
             registros = stmt.executeUpdate();
 
         } catch (SQLException e) {

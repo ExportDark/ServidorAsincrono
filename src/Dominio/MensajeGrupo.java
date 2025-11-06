@@ -32,6 +32,10 @@ public class MensajeGrupo {
         this.usuario = usuario;
     }
 
+    public String getUsuario() {
+        return usuario;
+    }
+
     @Override
     public String toString() {
         return  "["+grupo+"]"+usuario+ " ->" + mensaje+"\n";
