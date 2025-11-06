@@ -5,7 +5,7 @@
             <url>src/servidorasincrono/ServidorMulti/UnCliente.java</url>
             <bookmark id="1">
                 <name/>
-                <line>67</line>
+                <line>72</line>
                 <key/>
             </bookmark>
         </file>
@@ -18,6 +18,7 @@
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/Mensaje.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Datos/GrupoDao.java</file>
             <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Dominio/MensajeGrupo.java</file>
+            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ServidorMulti/UnCliente.java</file>
         </group>
     </open-files>
 </project-private>
