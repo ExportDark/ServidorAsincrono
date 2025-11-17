@@ -3,7 +3,6 @@ package Datos;
 import Dominio.Grupo;
 import Dominio.MensajeGrupo;
 import Dominio.Usuario;
-import Dominio.UsuarioGrupo;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;

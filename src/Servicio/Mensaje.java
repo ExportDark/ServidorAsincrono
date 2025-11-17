@@ -2,7 +2,6 @@ package Servicio;
 
 import Datos.BloqueoDao;
 import Dominio.Bloqueo;
-import Dominio.MensajeGrupo;
 import java.io.IOException;
 import servidorasincrono.ServidorMulti.ServidorMulti;
 import servidorasincrono.ServidorMulti.UnCliente;

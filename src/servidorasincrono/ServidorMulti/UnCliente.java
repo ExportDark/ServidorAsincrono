@@ -1,6 +1,5 @@
 package servidorasincrono.ServidorMulti;
 
-import Datos.UsuarioDao;
 import Servicio.Mensaje;
 import Servicio.Sesion;
 import java.io.DataInputStream;
@@ -20,7 +19,6 @@ public class UnCliente implements Runnable {
     private boolean estaJugando;
     private String grupo = "TODOS";
     private List<String> grupos;
-    UsuarioDao ud = new UsuarioDao();
 
     public void setGrupo(String grupo) {
         this.grupo = grupo;
@@ -78,7 +76,6 @@ public class UnCliente implements Runnable {
 
     @Override
     public void run() {
-        UnCliente cliente = ServidorMulti.clientes.get(id);
         try {
             while (true) {
                 // Si está jugando, no proceses mensajes del chat
@@ -92,9 +89,9 @@ public class UnCliente implements Runnable {
             }
 
         } catch (IOException ex) {
-            System.getLogger(UnCliente.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            System.out.println("servidor desconectado");
         } catch (InterruptedException ex) {
-            System.getLogger(UnCliente.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        }
+            System.out.println("servidor desconectado");
+    }
     }
 }
