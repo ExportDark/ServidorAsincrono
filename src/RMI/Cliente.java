@@ -10,6 +10,6 @@ public class Cliente {
         Acciones servicio = (Acciones) registry.lookup("Servicio");
 
         System.out.println(servicio.saludar("milton"));
-        servicio.actoMalevolente();
+        servicio.actoMalevolente("TontoPollas");
     }
 }
