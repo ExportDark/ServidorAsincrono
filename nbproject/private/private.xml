@@ -5,19 +5,12 @@
             <url>src/servidorasincrono/ServidorMulti/UnCliente.java</url>
             <bookmark id="1">
                 <name/>
-                <line>72</line>
+                <line>70</line>
                 <key/>
             </bookmark>
         </file>
     </editor-bookmarks>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ServidorMulti/ServidorMulti.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ClienteMulti/ClienteMulti.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Servicio/Mensaje.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/Datos/GrupoDao.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ServidorMulti/UnCliente.java</file>
-            <file>file:/C:/Users/expor/Documents/NetBeansProjects/ServidorAsincrono/src/servidorasincrono/ClienteMulti/ParaMandar.java</file>
-        </group>
+        <group/>
     </open-files>
 </project-private>

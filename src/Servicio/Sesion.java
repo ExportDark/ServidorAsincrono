@@ -1,6 +1,5 @@
 package Servicio;
 
-import Datos.GrupoDao;
 import Datos.UsuarioDao;
 import Dominio.Usuario;
 import java.io.IOException;
@@ -137,7 +136,7 @@ public class Sesion {
 
     public void cerrarSesion() throws IOException {
         cliente.salida().writeUTF("cerró sesión: " + cliente.getId() + "\n");
-
+        ServidorMulti.clientes.remove(cliente.getId());
         menuInicio = true;
     }
 
